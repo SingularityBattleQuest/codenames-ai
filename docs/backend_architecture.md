@@ -57,3 +57,8 @@ All responses contain the latest serialized `GameState`. Clients poll `GET /room
 - **Analytics**: Emit game lifecycle events to CloudWatch Logs or Firehose for further analysis.
 
 This document mirrors the code structure under `internal/domain`, `internal/app`, and `internal/infrastructure` to keep architecture and implementation aligned.
+
+## 開発メモ
+- 単体テスト: ``GOCACHE=/tmp/go-build go test ./...``
+- ローカルHTTP: ``LOCAL_HTTP=1 DYNAMODB_TABLE=local go run ./cmd/backend``（DynamoDB部分はメモリに差し替えていないため、実運用時はローカルDynamoDBかスタブを準備する）
+- AWS IAM/テーブル作成は別途IaCで管理する想定。
