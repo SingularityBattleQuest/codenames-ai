@@ -1,0 +1,31 @@
+{
+    "name": "codenames-ai",
+    "runArgs": ["--name=codenames-ai"],
+    "image": "mcr.microsoft.com/devcontainers/base:debian",
+    "shutdownAction": "stopContainer",
+    "remoteUser": "vscode",
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "lts",
+            "pnpmVersion": "latest"
+        },
+        "ghcr.io/devcontainers/features/go:1": {
+            "version": "latest"
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "settings": {
+            },
+            "extensions": [
+                "mhutchie.git-graph",
+                "github.vscode-pull-request-github",
+                "streetsidesoftware.code-spell-checker",
+                "openai.chatgpt",
+
+                "ms-vscode.vscode-typescript-next",
+                "golang.go"
+            ]
+        }
+    }
+}
