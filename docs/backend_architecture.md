@@ -62,3 +62,4 @@ This document mirrors the code structure under `internal/domain`, `internal/app`
 - 単体テスト: ``GOCACHE=/tmp/go-build go test ./...``
 - ローカルHTTP: ``LOCAL_HTTP=1 DYNAMODB_TABLE=local go run ./cmd/backend``（DynamoDB部分はメモリに差し替えていないため、実運用時はローカルDynamoDBかスタブを準備する）
 - AWS IAM/テーブル作成は別途IaCで管理する想定。
+- DynamoDB Local: ``docker run -p 8000:8000 amazon/dynamodb-local`` などで起動後、``DYNAMODB_LOCAL_ENDPOINT=http://127.0.0.1:8000 GOCACHE=/tmp/go-build go test ./internal/infrastructure/dynamodb -run Local`` を実行するとリポジトリの統合テストが流れる（起動していない場合は自動的にスキップされる）。
