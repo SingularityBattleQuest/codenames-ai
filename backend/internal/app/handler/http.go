@@ -25,6 +25,10 @@ func NewAPIGatewayHandler(svc *service.GameService) *APIGatewayHandler {
 
 // Handle routes API Gateway proxy requests to domain actions.
 func (h *APIGatewayHandler) Handle(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
+	if req.HTTPMethod == http.MethodOptions {
+		return respondNoContent(), nil
+	}
+
 	path := strings.Trim(req.Path, "/")
 	parts := strings.Split(path, "/")
 
@@ -199,12 +203,12 @@ func mapError(err error) events.APIGatewayProxyResponse {
 
 func respondJSON(status int, payload any) events.APIGatewayProxyResponse {
 	bytes, _ := json.Marshal(payload)
+	headers := corsHeaders()
+	headers["Content-Type"] = "application/json"
 	return events.APIGatewayProxyResponse{
 		StatusCode: status,
-		Headers: map[string]string{
-			"Content-Type": "application/json",
-		},
-		Body: string(bytes),
+		Headers:    headers,
+		Body:       string(bytes),
 	}
 }
 
@@ -215,4 +219,19 @@ func respondError(status int, code, message string) events.APIGatewayProxyRespon
 			"message": message,
 		},
 	})
+}
+
+func respondNoContent() events.APIGatewayProxyResponse {
+	return events.APIGatewayProxyResponse{
+		StatusCode: http.StatusNoContent,
+		Headers:    corsHeaders(),
+	}
+}
+
+func corsHeaders() map[string]string {
+	return map[string]string{
+		"Access-Control-Allow-Origin":  "*",
+		"Access-Control-Allow-Headers": "Content-Type",
+		"Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+	}
 }

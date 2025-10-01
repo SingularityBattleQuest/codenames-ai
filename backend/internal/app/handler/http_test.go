@@ -39,6 +39,24 @@ func TestHandleCreateRoom(t *testing.T) {
 	require.Equal(t, "room-handler", payload.State.RoomID)
 }
 
+func TestHandleOptionsRequest(t *testing.T) {
+	repo := newMemoryRepository()
+	svc := service.NewGameService(repo,
+		service.WithWordProvider(testWords),
+		service.WithClock(func() time.Time { return fixedTime() }),
+	)
+	h := NewAPIGatewayHandler(svc)
+
+	resp, err := h.Handle(context.Background(), events.APIGatewayProxyRequest{
+		HTTPMethod: http.MethodOptions,
+		Path:       "/rooms/any",
+	})
+	require.NoError(t, err)
+	require.Equal(t, http.StatusNoContent, resp.StatusCode)
+	require.Equal(t, "*", resp.Headers["Access-Control-Allow-Origin"])
+	require.Contains(t, resp.Headers["Access-Control-Allow-Methods"], http.MethodGet)
+}
+
 func TestHandleJoinAndGetRoom(t *testing.T) {
 	repo := newMemoryRepository()
 	svc := service.NewGameService(repo,
