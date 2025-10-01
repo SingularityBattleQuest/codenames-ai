@@ -1,7 +1,6 @@
 'use client';
 
 import type { GameState, Participant } from '@/lib/types';
-import styles from './ParticipantsPanel.module.css';
 
 interface ParticipantsPanelProps {
   state: GameState | null;
@@ -34,31 +33,49 @@ export function ParticipantsPanel({ state, selfId }: ParticipantsPanelProps) {
   const renderParticipant = (participant: Participant) => {
     const isSelf = participant.id === selfId;
     return (
-      <li key={participant.id} className={styles.participant}>
-        <div>
-          <span className={styles.name}>{participant.name || '(no name)'}</span>
-          {isSelf ? <span className={styles.self}>YOU</span> : null}
+      <li
+        key={participant.id}
+        className="flex items-center justify-between rounded-xl border border-slate-400/30 bg-white/5 px-3 py-2 text-sm shadow-sm"
+      >
+        <div className="flex items-center gap-2">
+          <span className="font-semibold tracking-wide">
+            {participant.name || '(no name)'}
+          </span>
+          {isSelf ? (
+            <span className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.12em] text-emerald-100">
+              YOU
+            </span>
+          ) : null}
         </div>
-        <span className={styles.role}>{labelMap[participant.role]}</span>
+        <span className="text-[0.7rem] uppercase tracking-[0.1em] text-slate-200/80">
+          {labelMap[participant.role]}
+        </span>
       </li>
     );
   };
 
+  const teamBlockClass =
+    'rounded-2xl border border-slate-400/35 bg-surface p-4 shadow-lg shadow-black/20 backdrop-blur';
+
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.teamBlock} data-team="red">
-        <header>
-          <span className={styles.teamLabel}>{teamLabel.red}</span>
-          <span className={styles.count}>{red.length}</span>
+    <div className="grid gap-4">
+      <div className={`${teamBlockClass} ring-1 ring-rose-400/20`}>
+        <header className="mb-3 flex items-center justify-between text-[0.7rem] uppercase tracking-[0.12em] text-slate-200/80">
+          <span>{teamLabel.red}</span>
+          <span className="rounded-full border border-slate-400/40 bg-slate-900/60 px-2 py-0.5 text-[0.65rem] font-semibold">
+            {red.length}
+          </span>
         </header>
-        <ul>{red.map(renderParticipant)}</ul>
+        <ul className="grid gap-2">{red.map(renderParticipant)}</ul>
       </div>
-      <div className={styles.teamBlock} data-team="blue">
-        <header>
-          <span className={styles.teamLabel}>{teamLabel.blue}</span>
-          <span className={styles.count}>{blue.length}</span>
+      <div className={`${teamBlockClass} ring-1 ring-sky-400/20`}>
+        <header className="mb-3 flex items-center justify-between text-[0.7rem] uppercase tracking-[0.12em] text-slate-200/80">
+          <span>{teamLabel.blue}</span>
+          <span className="rounded-full border border-slate-400/40 bg-slate-900/60 px-2 py-0.5 text-[0.65rem] font-semibold">
+            {blue.length}
+          </span>
         </header>
-        <ul>{blue.map(renderParticipant)}</ul>
+        <ul className="grid gap-2">{blue.map(renderParticipant)}</ul>
       </div>
     </div>
   );

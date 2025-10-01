@@ -1,7 +1,6 @@
 'use client';
 
 import type { Card, CardAffiliation, GameState } from '@/lib/types';
-import styles from './GameBoard.module.css';
 
 const affiliationColors: Record<CardAffiliation, string> = {
   red_agent: '#b91c1c',
@@ -78,7 +77,7 @@ const getTextColor = (card: Card) => {
 export function GameBoard({ state, showSpymasterView, disabled, onGuess }: GameBoardProps) {
   if (!state) {
     return (
-      <div className={styles.placeholder}>
+      <div className="grid min-h-[320px] place-items-center rounded-2xl border border-dashed border-slate-400/40 text-sm text-slate-200/70">
         <p>ルームを選択するとボードが表示されます。</p>
       </div>
     );
@@ -91,18 +90,25 @@ export function GameBoard({ state, showSpymasterView, disabled, onGuess }: GameB
   };
 
   return (
-    <div className={styles.board}>
+    <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {state.board.map((card) => {
         const label = cardLabel(card, showSpymasterView);
         const disabledCard = isCardDisabled(card, disabled);
         const background = cardBackground(card, showSpymasterView);
         const textColor = getTextColor(card);
 
+        const baseClass =
+          'relative rounded-2xl border border-slate-400/40 px-3 py-5 text-sm font-semibold uppercase tracking-[0.06em] shadow-[0_14px_35px_rgba(15,23,42,0.55)] transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400';
+        const revealedClass = card.revealed ? ' ring-1 ring-white/20' : '';
+        const interactiveClass = disabledCard
+          ? ' cursor-not-allowed opacity-70'
+          : ' hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,0.65)]';
+
         return (
           <button
             key={card.word}
             type="button"
-            className={`${styles.card} ${disabledCard ? styles.disabled : ''} ${card.revealed ? styles.revealed : ''}`}
+            className={`${baseClass}${revealedClass}${interactiveClass}`}
             onClick={() => handleClick(card)}
             style={{
               background,
@@ -111,8 +117,14 @@ export function GameBoard({ state, showSpymasterView, disabled, onGuess }: GameB
             }}
             disabled={disabledCard}
           >
-            <span className={styles.word}>{card.word}</span>
-            {label ? <span className={styles.badge}>{label}</span> : null}
+            <span className="block text-base font-bold tracking-[0.08em] text-slate-50 drop-shadow-sm">
+              {card.word}
+            </span>
+            {label ? (
+              <span className="absolute bottom-2 right-3 text-[0.65rem] font-semibold tracking-[0.12em] text-white/80">
+                {label}
+              </span>
+            ) : null}
           </button>
         );
       })}
