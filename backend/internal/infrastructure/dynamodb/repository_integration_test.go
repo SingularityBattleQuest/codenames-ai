@@ -3,16 +3,15 @@ package dynamodb
 import (
 	"context"
 	"fmt"
-	"os"
 	"testing"
 	"time"
 
 	"backend/internal/app/service"
+	"backend/internal/config"
 	"backend/internal/domain/game"
 	"backend/internal/domain/words"
 
 	aws "github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/stretchr/testify/require"
@@ -55,24 +54,9 @@ func TestGameRepositoryWithDynamoDBLocal(t *testing.T) {
 }
 
 func newLocalClient(t *testing.T) *dynamodb.Client {
-	endpoint := os.Getenv("DYNAMODB_LOCAL_ENDPOINT")
-	if endpoint == "" {
-		endpoint = "http://127.0.0.1:8000"
-	}
-
-	resolver := aws.EndpointResolverWithOptionsFunc(func(service, region string, options ...interface{}) (aws.Endpoint, error) {
-		return aws.Endpoint{
-			URL:           endpoint,
-			PartitionID:   "aws",
-			SigningRegion: "us-west-2",
-		}, nil
-	})
-
-	cfg := aws.Config{
-		Region:                      "us-west-2",
-		Credentials:                 credentials.NewStaticCredentialsProvider("dummy", "dummy", ""),
-		EndpointResolverWithOptions: resolver,
-	}
+	cfg, err := config.Load()
+	require.NoError(t, err)
+	endpoint := cfg.DynamoDBLocalEndpoint
 
 	client := dynamodb.NewFromConfig(cfg)
 

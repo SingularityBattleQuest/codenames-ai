@@ -13,8 +13,6 @@ import (
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
-	awsconfig "github.com/aws/aws-sdk-go-v2/config"
-	ddbsdk "github.com/aws/aws-sdk-go-v2/service/dynamodb"
 )
 
 func main() {
@@ -24,12 +22,10 @@ func main() {
 	}
 
 	ctx := context.Background()
-	awsCfg, err := awsconfig.LoadDefaultConfig(ctx)
+	ddb, err := dynamorepo.NewClient(ctx, appConfig)
 	if err != nil {
-		log.Fatalf("aws config: %v", err)
+		log.Fatal(err)
 	}
-
-	ddb := ddbsdk.NewFromConfig(awsCfg)
 	repo := dynamorepo.NewGameRepository(ddb, appConfig.DynamoDBTable)
 	svc := service.NewGameService(repo)
 	h := apphandler.NewAPIGatewayHandler(svc)
