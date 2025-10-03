@@ -5,10 +5,10 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
 
 	apphandler "backend/internal/app/handler"
 	"backend/internal/app/service"
+	"backend/internal/config"
 	dynamorepo "backend/internal/infrastructure/dynamodb"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -18,23 +18,23 @@ import (
 )
 
 func main() {
-	tableName := os.Getenv("DYNAMODB_TABLE")
-	if tableName == "" {
-		log.Fatal("DYNAMODB_TABLE environment variable is required")
+	appConfig, err := config.Load()
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	ctx := context.Background()
-	cfg, err := awsconfig.LoadDefaultConfig(ctx)
+	awsCfg, err := awsconfig.LoadDefaultConfig(ctx)
 	if err != nil {
 		log.Fatalf("aws config: %v", err)
 	}
 
-	ddb := ddbsdk.NewFromConfig(cfg)
-	repo := dynamorepo.NewGameRepository(ddb, tableName)
+	ddb := ddbsdk.NewFromConfig(awsCfg)
+	repo := dynamorepo.NewGameRepository(ddb, appConfig.DynamoDBTable)
 	svc := service.NewGameService(repo)
 	h := apphandler.NewAPIGatewayHandler(svc)
 
-	if os.Getenv("LOCAL_HTTP") == "1" {
+	if appConfig.LocalHTTP {
 		runLocalHTTP(h)
 		return
 	}
